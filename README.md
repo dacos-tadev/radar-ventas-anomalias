@@ -54,7 +54,7 @@ El repositorio incluye los datos ya generados (alertas, `web/datos/*.js` e infor
 más clonar** con doble clic en `web/index.html`. Para regenerarlos hace falta el dataset original del reto (54 MB, no
 incluido por tamaño): copia `ventas_diarias.csv`, `calendario.csv` y `restaurantes.csv` en `datos/entrada/`.
 
-Para la IA (opcional): copia `.env.example` como `.env` y pon tu `ANTHROPIC_API_KEY` (ver punto 8).
+Para la IA (opcional): copia `.env.example` como `.env` y pon tu `GEMINI_API_KEY` o tu `ANTHROPIC_API_KEY` (ver punto 8).
 
 ## Ejecución
 
@@ -322,12 +322,15 @@ Columnas principales de `informe_semanal.csv`:
 
 ### Qué hace falta
 1. **Python 3.10 o más** y las dependencias: `pip install -r requirements.txt`.
-2. **La clave de la API**, que **no está en el código ni en el repositorio**. Dos formas (elige una):
+2. **La clave de la API**, que **no está en el código ni en el repositorio**. Vale una de **Google Gemini**
+   (`GEMINI_API_KEY`, gratis en https://aistudio.google.com/apikey) o de **Claude** (`ANTHROPIC_API_KEY`); si están las
+   dos, se usa Gemini. Dos formas de darla (elige una):
    - Variable de entorno: `export ANTHROPIC_API_KEY=...` (Mac/Linux) o `set ANTHROPIC_API_KEY=...` (Windows, cmd).
    - Archivo `.env` en la carpeta del proyecto: copia `.env.example` como `.env` y pon la clave. El `.env` **no se sube**
      (está en `.gitignore`) y el servidor nunca lo sirve al navegador.
-3. Opcional: `ASISTENTE_URL_API` (por defecto `https://api.anthropic.com/v1/messages`; vale cualquier endpoint
-   compatible con la API Messages, p. ej. Azure AI Foundry) y `ASISTENTE_MODELO` (por defecto `claude-haiku-5-5`).
+3. Opcional: `ASISTENTE_URL_API` y `ASISTENTE_MODELO`. Por defecto, con Gemini: el endpoint compatible con OpenAI de
+   Google y `gemini-3.5-flash-lite`; con Claude: `https://api.anthropic.com/v1/messages` y `claude-haiku-5-5` (vale
+   cualquier endpoint compatible con la API Messages, p. ej. Azure AI Foundry). Si no los necesitas, no los pongas.
 
 ### Cómo se arranca
 ```

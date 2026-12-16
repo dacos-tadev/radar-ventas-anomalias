@@ -223,12 +223,26 @@ class TestFlujoConIA(Base):
                 asistente.responder_pregunta(a, self.hist, "¿?", fuentes=self.f)
 
     def test_clave_de_la_api(self):
-        with mock.patch.dict(asistente.os.environ, {"ANTHROPIC_API_KEY": "  sk-prueba\n"}):
-            self.assertEqual(asistente._obtener_clave(), "sk-prueba")       # sin espacios ni saltos de línea
-        for valor in ("", "   "):
-            with mock.patch.dict(asistente.os.environ, {"ANTHROPIC_API_KEY": valor}):
-                with self.assertRaises(asistente.ErrorConfiguracion):
-                    asistente._obtener_clave()
+        for gemini, variable in ((False, "ANTHROPIC_API_KEY"), (True, "GEMINI_API_KEY")):
+            with mock.patch.object(asistente, "USA_GEMINI", gemini):
+                with mock.patch.dict(asistente.os.environ, {variable: "  clave-prueba\n"}):
+                    self.assertEqual(asistente._obtener_clave(), "clave-prueba")   # sin espacios ni saltos de línea
+                for valor in ("", "   "):
+                    with mock.patch.dict(asistente.os.environ, {variable: valor}):
+                        with self.assertRaises(asistente.ErrorConfiguracion):
+                            asistente._obtener_clave()
+
+    def test_formato_de_respuesta_por_proveedor(self):
+        with mock.patch.object(asistente, "USA_GEMINI", True):
+            ok = {"choices": [{"message": {"content": "hola"}, "finish_reason": "stop"}]}
+            self.assertEqual(asistente._texto_respuesta(ok), "hola")
+            with self.assertRaises(asistente.ErrorRespuesta):
+                asistente._texto_respuesta({"choices": [{"message": {"content": "ho"}, "finish_reason": "length"}]})
+        with mock.patch.object(asistente, "USA_GEMINI", False):
+            ok = {"content": [{"type": "text", "text": "hola"}], "stop_reason": "end_turn"}
+            self.assertEqual(asistente._texto_respuesta(ok), "hola")
+            with self.assertRaises(asistente.ErrorRespuesta):
+                asistente._texto_respuesta({"content": [], "stop_reason": "max_tokens"})
 
     def test_sin_capa_estadistica(self):
         out = asistente.explicar_anomalia(fila("caida_aislada"), self.hist, usar_ia=False, fuentes=None)

@@ -5,8 +5,9 @@ Flujo híbrido:  anomalias.csv (detector) -> capa_estadistica.py (hechos con ven
                 -> este módulo (contexto saneado -> IA -> validación estricta) -> interfaz.
 La IA solo redacta: las cifras salen de la capa estadística y se comprueban en la respuesta.
 
-La clave NUNCA va en el código: se lee de la variable de entorno ANTHROPIC_API_KEY o, si no está,
-del archivo .env de la carpeta del proyecto (no se sube a git; plantilla en .env.example).
+La clave NUNCA va en el código: se lee de la variable de entorno GEMINI_API_KEY (Google Gemini) o
+ANTHROPIC_API_KEY (Claude) o, si no está, del archivo .env de la carpeta del proyecto (no se sube a git;
+plantilla en .env.example). Si están las dos, se usa Gemini.
 Otras variables opcionales: ASISTENTE_URL_API (endpoint), ASISTENTE_MODELO (modelo/deployment).
 
 Uso desde la terminal (sin servidor):
@@ -53,11 +54,15 @@ _cargar_env()
 # ---------------------------------------------------------------------------
 VENTANA_RECIENTE_DIAS = 90
 
-# Cualquier endpoint compatible con la API Messages de Anthropic (p. ej. Azure AI Foundry) vale vía ASISTENTE_URL_API.
-URL_API = os.environ.get("ASISTENTE_URL_API", "https://api.anthropic.com/v1/messages")
+# Proveedor según la clave definida. Gemini se llama por su endpoint compatible con OpenAI (Chat Completions);
+# Claude, por la API Messages (vale cualquier endpoint compatible, p. ej. Azure AI Foundry, vía ASISTENTE_URL_API).
+USA_GEMINI = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+URL_API = os.environ.get("ASISTENTE_URL_API",
+                         "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" if USA_GEMINI
+                         else "https://api.anthropic.com/v1/messages")
 ANTHROPIC_VERSION = "2023-06-01"
 # Nombre del modelo (o del deployment, si el endpoint es Foundry).
-MODELO = os.environ.get("ASISTENTE_MODELO", "claude-haiku-5-5")
+MODELO = os.environ.get("ASISTENTE_MODELO", "gemini-3.5-flash-lite" if USA_GEMINI else "claude-haiku-5-5")
 MAX_TOKENS = 1200
 TIMEOUT_S = 60
 
@@ -553,13 +558,15 @@ def _parsear_json(texto: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Llamada a la API (Anthropic Messages)
+# Llamada a la API (Gemini por Chat Completions o Claude por Messages)
 # ---------------------------------------------------------------------------
 def _obtener_clave() -> str:
-    """Clave de ANTHROPIC_API_KEY (entorno o .env), sin espacios ni saltos de línea (un espacio al pegar da un 401)."""
-    clave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    """Clave del proveedor (entorno o .env), sin espacios ni saltos de línea (un espacio al pegar da un 401)."""
+    variable = "GEMINI_API_KEY" if USA_GEMINI else "ANTHROPIC_API_KEY"
+    clave = os.environ.get(variable, "").strip()
     if not clave:
-        raise ErrorConfiguracion("Sin clave de API: define ANTHROPIC_API_KEY (variable de entorno o archivo .env)")
+        raise ErrorConfiguracion("Sin clave de API: define GEMINI_API_KEY o ANTHROPIC_API_KEY "
+                                 "(variable de entorno o archivo .env)")
     return clave
 
 
@@ -567,21 +574,32 @@ def _post(system: str, messages: list[dict[str, str]], max_tokens: int = MAX_TOK
     """Llama a la API Messages y devuelve el texto. Clasifica los errores para decidir si reintentar."""
     import requests  # import diferido: no hace falta con usar_ia=False
 
-    r = requests.post(
-        URL_API,
-        headers={"Content-Type": "application/json",
-                 "x-api-key": _obtener_clave(),
-                 "anthropic-version": ANTHROPIC_VERSION},
-        json={"model": MODELO, "max_tokens": max_tokens, "system": system, "messages": messages},
-        timeout=TIMEOUT_S,
-    )
+    if USA_GEMINI:
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {_obtener_clave()}"}
+        cuerpo = {"model": MODELO, "max_tokens": max_tokens,
+                  "messages": [{"role": "system", "content": system}, *messages]}
+    else:
+        headers = {"Content-Type": "application/json", "x-api-key": _obtener_clave(),
+                   "anthropic-version": ANTHROPIC_VERSION}
+        cuerpo = {"model": MODELO, "max_tokens": max_tokens, "system": system, "messages": messages}
+    r = requests.post(URL_API, headers=headers, json=cuerpo, timeout=TIMEOUT_S)
     if r.status_code in (400, 401, 403, 404):
         raise ErrorConfiguracion(f"HTTP {r.status_code}: {r.text[:300]}")
     if not r.ok:
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
-    datos = r.json()
-    texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
-    if datos.get("stop_reason") == "max_tokens":
+    return _texto_respuesta(r.json())
+
+
+def _texto_respuesta(datos: dict[str, Any]) -> str:
+    """Texto de la respuesta según el formato del proveedor; error si se cortó por longitud."""
+    if USA_GEMINI:
+        eleccion = (datos.get("choices") or [{}])[0]
+        texto = (eleccion.get("message") or {}).get("content") or ""
+        cortada = eleccion.get("finish_reason") == "length"
+    else:
+        texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
+        cortada = datos.get("stop_reason") == "max_tokens"
+    if cortada:
         raise ErrorRespuesta("la respuesta se cortó por longitud; sé más breve")
     return texto
 
