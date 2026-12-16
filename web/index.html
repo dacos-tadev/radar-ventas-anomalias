@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de ventas</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="login" hidden>
+  <div class="login-caja">
+    <div class="brand grande">Radar de <span>ventas</span></div>
+    <p class="mut">Alertas de ventas por restaurante</p>
+    <div class="roles" id="roles">
+      <button type="button" class="rol on" data-rol="director"><b>Dirección</b><small>Ve todos los restaurantes</small></button>
+      <button type="button" class="rol" data-rol="gerente"><b>Gerente</b><small>Ve solo su restaurante</small></button>
+    </div>
+    <form id="formLogin">
+      <label>Usuario<input id="usuario" autocomplete="off" placeholder="director"></label>
+      <label>Contraseña<input id="clave" type="password" placeholder="••••••"></label>
+      <div class="error" id="errorLogin"></div>
+      <button class="entrar">Entrar</button>
+    </form>
+    <p class="pista" id="pistaLogin"></p>
+  </div>
+</div>
+
+<!-- ============ APLICACIÓN ============ -->
+<div class="app" id="app" hidden>
+  <!-- Barra de navegación arriba -->
+  <header class="nav">
+    <div class="brand">Radar de <span>ventas</span></div>
+    <div class="semsel"><button id="semAnt" title="Semana anterior">‹</button><select id="semana" class="sel"></select><button id="semSig" title="Semana siguiente">›</button></div>
+
+    <details class="desp" id="despProv">
+      <summary><span id="lblLocales">Provincia</span><em id="resProv">Todas</em><i class="flechita"></i></summary>
+      <div class="panel ancho">
+        <input id="buscar" class="sel buscar" placeholder="Buscar provincia o local (ej.: Madrid, R431)" autocomplete="off">
+        <div class="cabprov"><span>Ordenadas de más a menos alertas</span><span class="leyprov"><b class="nc">caídas</b><b class="ns">subidas</b></span></div>
+        <div id="arbol"></div>
+      </div>
+    </details>
+
+    <details class="desp" id="filtros">
+      <summary><span>Filtros</span><em id="resFiltros"></em><i class="flechita"></i></summary>
+      <div class="panel">
+        <div class="lbl">Día</div><div class="dias" id="dias"></div>
+        <div class="lbl">Canal</div><div class="chips" id="fCanal"></div>
+        <div class="lbl">Gravedad</div><div class="chips" id="fNivel"></div>
+      </div>
+    </details>
+
+    <div class="hueco"></div>
+    <div class="tog" id="vistaTog"><span data-v="alertas" class="on">Alertas</span><span data-v="informe">Informe semanal</span></div>
+    <div class="usuario"><span id="quien"></span><button id="salir">Salir</button></div>
+    <button class="hamb" id="btnBot" title="Abrir el asistente"><span class="lineas"><i></i><i></i><i></i></span>Asistente</button>
+  </header>
+
+  <main>
+    <div class="top"><h1 id="titulo">Resumen de la semana</h1><div class="when" id="subtitulo"></div></div>
+
+    <!-- VISTA ALERTAS -->
+    <div id="vAlertas">
+      <div class="rejilla">
+        <div class="izq" id="izq">
+          <div class="kpis dos" id="kpis"></div>
+          <div class="card mapa-card" id="mapaCard">
+            <div class="ch"><h2>Mapa de la semana</h2><span class="nota">pulsa una provincia</span></div>
+            <div class="mapa-cuerpo"><div id="mapa"></div><div class="leg mini" id="legMapa"></div></div>
+          </div>
+          <div class="card grafica-card">
+            <div class="ch"><h2 id="tituloGrafico"></h2>
+              <div class="leg">
+                <span><i style="background:var(--ink);height:3px"></i>Ventas reales</span>
+                <span><i style="background:var(--band)"></i>Lo normal <b class="info" data-tip="Lo que vendió este local, en este canal, los mismos días de la semana de las 4 semanas anteriores (de mínimo a máximo). Sale de ventas_diarias.csv.">ⓘ</b></span>
+                <span><i class="pto" style="background:var(--rojo)"></i><i class="pto" style="background:var(--naranja)"></i><i class="pto" style="background:var(--amarillo)"></i>caída</span>
+                <span><i class="pto" style="background:var(--v2);margin-right:5px"></i>subida</span>
+              </div>
+            </div>
+            <div class="grafico" id="grafico"></div>
+            <div class="notag" id="notaGrafico"></div>
+          </div>
+        </div>
+        <div class="card lista">
+          <div class="ch"><h2>Alertas <span class="cuenta" id="cuentaTabla"></span></h2><span class="nota">pulsa una para verla y preguntar al asistente</span></div>
+          <div class="ftabla">
+            <label>Canal<select id="tCanal"><option value="todos">Todos</option><option value="sala">Sala</option><option value="autoking">AutoKing</option><option value="domicilio">Domicilio</option></select></label>
+            <label>Día<select id="tDia"></select></label>
+            <label>Provincia<select id="tProv"></select></label>
+            <label>Diferencia<select id="tMin"><option value="0">Cualquiera</option><option value="500">Más de 500 €</option><option value="1000">Más de 1.000 €</option><option value="5000">Más de 5.000 €</option></select></label>
+            <label>Ordenar por<select id="tOrden"><option value="prioridad">Prioridad (caídas primero)</option><option value="perdida">Mayor pérdida en €</option><option value="ganancia">Mayor ganancia en €</option><option value="fecha">Día</option></select></label>
+          </div>
+          <div class="tabla-scroll">
+            <table><thead><tr><th>Local</th><th>Día</th><th>Canal</th><th>Variación</th><th>Diferencia <b class="info" data-tip="Ventas reales de ese día menos lo normal (mediana de los mismos días de las 4 semanas anteriores), de ventas_diarias.csv. Las ventas del reto vienen escaladas por local: compara dentro de un local, no entre locales.">ⓘ</b></th><th>Score</th></tr></thead>
+            <tbody id="tabla"></tbody></table>
+            <div id="mas"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA INFORME SEMANAL -->
+    <div id="vInforme" hidden>
+      <div class="kpis cuatro" id="tarjetas"></div>
+      <div class="fila">
+        <div class="card"><div class="ch"><h2>Canal que mejor funcionó en cada provincia</h2><span class="nota">pulsa una provincia</span></div><div id="mapaInf"></div><div class="leg mini" id="legInf"></div></div>
+        <div class="card" id="infLado"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Burbuja flotante: abre el asistente desde cualquier pantalla -->
+  <button class="burbuja" id="burbuja" title="Abrir el asistente"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r=".6" fill="#fff"/><circle cx="12" cy="12" r=".6" fill="#fff"/><circle cx="15.5" cy="12" r=".6" fill="#fff"/></svg><span class="burbuja-txt">Asistente</span></button>
+  <!-- Asistente: panel que se abre con el botón ☰ -->
+  <div class="velo" id="velo"></div>
+  <section class="bot" id="bot">
+    <div class="bh"><div class="av">?</div><div><b>Asistente de alertas</b><small>Te explica qué ha pasado y qué hacer</small></div><button class="cerrar" id="cerrarBot" title="Cerrar">✕</button></div>
+    <div class="ctx" id="ctx"></div>
+    <div class="log" id="log"></div>
+    <div class="fb" id="fb"><button data-f="util">👍 Útil</button><button data-f="falsa">✋ Falsa alarma</button></div>
+    <div class="sug" id="sug">
+      <span data-q="antes">¿Ha pasado antes?</span>
+      <span data-q="cerca">¿Y los locales cercanos?</span>
+      <span data-q="datos">¿De dónde sale esto?</span>
+    </div>
+    <form class="q" id="pregunta"><input id="texto" placeholder="Pregunta algo sobre esta alerta…" autocomplete="off"><button>Enviar</button></form>
+  </section>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<!-- Datos (generados por los scripts) y después la aplicación -->
+<script src="datos/datos_reales.js"></script>
+<script src="datos/ventas.js"></script>
+<script src="mapa.js"></script>
+<script src="datos/informe_datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Pipeline, servidor y asistente
+pandas>=1.5
+requests>=2.28
+# Detector (modelo/detector.py): solo hace falta para regenerar datos/anomalias.csv
+scikit-learn>=1.3

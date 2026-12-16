@@ -1,0 +1,49 @@
+﻿provincia,semanas_gana_sala,semanas_gana_domicilio,semanas_gana_autoking,semanas,canal_que_mas_gana
+Alava,53,58,54,165,domicilio
+Albacete,73,60,32,165,sala
+Alicante,63,55,47,165,sala
+Almeria,52,70,43,165,domicilio
+Asturias,61,63,41,165,domicilio
+Avila,70,62,33,165,sala
+Badajoz,52,48,39,139,sala
+Baleares,57,56,52,165,sala
+Barcelona,63,58,44,165,sala
+Burgos,66,60,39,165,sala
+Caceres,50,49,39,138,sala
+Cadiz,62,64,39,165,domicilio
+Cantabria,60,61,44,165,domicilio
+Castellon,63,54,48,165,sala
+Ciudad Real,62,55,48,165,sala
+Cordoba,61,59,45,165,sala
+Cuenca,59,65,41,165,domicilio
+Girona,60,64,41,165,domicilio
+Granada,60,75,30,165,domicilio
+Guadalajara,59,53,53,165,sala
+Guipuzcoa,58,53,54,165,sala
+Huelva,57,70,38,165,domicilio
+Jaen,53,61,51,165,domicilio
+La Coruna,59,70,36,165,domicilio
+La Rioja,54,58,53,165,domicilio
+Las Palmas,58,61,46,165,domicilio
+Leon,62,54,49,165,sala
+Lleida,56,61,48,165,domicilio
+Lugo,60,52,53,165,sala
+Madrid,68,66,31,165,sala
+Malaga,57,63,45,165,domicilio
+Melilla,56,71,37,164,domicilio
+Murcia,61,67,37,165,domicilio
+Navarra,63,50,52,165,sala
+Ourense,65,56,44,165,sala
+Palencia,69,53,43,165,sala
+Pontevedra,58,62,45,165,domicilio
+Salamanca,66,64,35,165,sala
+Segovia,61,60,44,165,sala
+Sevilla,62,60,43,165,sala
+Tarragona,64,66,35,165,domicilio
+Tenerife,51,60,54,165,domicilio
+Toledo,60,66,39,165,domicilio
+Valencia,60,64,41,165,domicilio
+Valladolid,55,59,51,165,domicilio
+Vizcaya,51,60,54,165,domicilio
+Zamora,59,60,46,165,domicilio
+Zaragoza,57,60,48,165,domicilio

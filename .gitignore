@@ -1,0 +1,18 @@
+# Secretos (la plantilla .env.example sí se sube)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Dataset del reto (54 MB, datos de RBE): se copia aparte, ver README
+datos/entrada/*.csv
+
