@@ -4,6 +4,13 @@ Prototipo del **IndesIAHack 2026** (reto de RBE: Burger King, Popeyes y Tim Hort
 de tendencia en las ventas diarias** de 541 restaurantes y canal (sala, domicilio, autoking), las explica con una capa
 estadística + IA generativa controlada y las muestra en un panel web para dirección y gerentes.
 
+## Demo
+
+[![Demo del Radar de ventas: el asistente explica una caída y recomienda qué hacer](docs/demo-preview.gif)](docs/demo-radar-ventas.mp4)
+
+▶️ [Ver el vídeo completo (70 s)](docs/demo-radar-ventas.mp4): entrada como dirección, resumen de la semana, mapa,
+tabla de alertas, gráfica, asistente con IA y botones «Útil / Falsa alarma».
+
 ## Problema
 
 Con cientos de locales y tres canales, nadie puede revisar a mano cada día de ventas. Hace falta saber **qué día y en
